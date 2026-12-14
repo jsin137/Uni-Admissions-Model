@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elite admissions model</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&amp;display=swap">
+<style>
+body{margin:0;background:#ffffff;color:#10131a;font:16px/1.55 Literata,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+a{color:#0b4f8a}a:hover{color:#10131a}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid #10131a;background:#ffffff;color:#10131a;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c1121f;outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border:1px solid #10131a;background:#ffffff;color:#10131a}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:4px 0}
+.lab{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 12px;margin:0 0 12px;font-size:15px}
+.lab dt{font-weight:600}.lab dd{margin:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-variant-numeric:tabular-nums}
+.t th,.t td{padding:10px;border-bottom:1px solid #d9dce3;vertical-align:top}
+.t thead th{font-size:14px;font-weight:600;color:#5b6170;vertical-align:bottom}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px 56px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; justify-content: space-between; padding-top: 20px; border-bottom: 3px solid #10131a">
+<h1 style="margin: 0 0 12px; font-size: 38px; line-height: 1.08; font-weight: 600">Elite admissions model</h1>
+<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 18px; padding-bottom: 14px; font-size: 16px; font-weight: 600">
+<a href="#selection">Selection</a>
+<a href="#colleges">Colleges</a>
+</nav>
+</div>
+
+<h2 id="selection" style="margin: 32px 0 0; font-size: 15px; font-weight: 600; color: #c1121f">Selection</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; padding-top: 12px">
+<div style="flex: 3 1 520px">
+<div role="group" aria-label="Tier" style="display: flex; flex-wrap: wrap; margin-bottom: 14px">
+<sc-for list="{{tiers}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1 1 auto; background: {{t.bg}}; color: {{t.fg}}">{{t.n}}</button></sc-for>
+</div>
+<h2 style="margin: 0 0 14px; font-size: 32px; line-height: 1.12; font-weight: 600">Median admit, ranked among Japan's 18-year-olds: <span>{{usShort}}</span> top <span>{{usm}}</span>, <span>{{ukShort}}</span> top <span>{{ukm}}</span></h2>
+<svg viewBox="0 0 800 320" role="img" aria-label="Density of admitted students' ability by system, on the PISA maths scale" style="width: 100%; height: auto; display: block">
+<text x="8" y="14" font-size="13" fill="#5b6170">Admitted students, PISA 2022 maths. Ticks = medians</text>
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="9"><line x1="{{g.x}}" x2="{{g.x}}" y1="26" y2="290" stroke="#d9dce3"></line><text x="{{g.x}}" y="310" text-anchor="middle" font-size="13" fill="#5b6170">{{g.v}}</text></sc-for>
+<sc-for list="{{curves}}" as="c" hint-placeholder-count="3"><path d="{{c.fill}}" fill="{{c.c}}" fill-opacity="0.08"></path><path d="{{c.d}}" fill="none" stroke="{{c.c}}" stroke-width="2.5"></path><line x1="{{c.mx}}" x2="{{c.mx}}" y1="290" y2="276" stroke="{{c.c}}" stroke-width="3"></line></sc-for>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 15px">
+<sc-for list="{{sys}}" as="s" hint-placeholder-count="3"><span><span style="display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 6px; background: {{s.c}}"></span>{{s.name}}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px">
+<sc-for list="{{presets}}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="background: {{p.bg}}; color: {{p.fg}}">{{p.n}}</button></sc-for>
+</div>
+</div>
+<div style="flex: 2 1 320px; border-left: 3px solid #c1121f; padding-left: 14px">
+<dl class="lab">
+<dt>Index</dt><dd>S = ρ·ability + √(1−ρ²)·noise, top seats admitted</dd>
+<dt>ρ</dt><dd>Admissions signal - how tightly admissions tracks academic ability</dd>
+<dt>Non Competitive Admits<br></dt><dd>US athletes, legacies, dean's list, faculty children. Own index, weak academic weight</dd>
+<dt>Applications</dt><dd>Each extra application averages out school-specific noise. UCAS allows one of Oxford or Cambridge; US applicants spread across the tier</dd>
+<dt>Sharp cutoff</dt><dd>The top X% a perfect sorter would need for the same average ability</dd>
+</dl>
+<dl class="lab" style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #d9dce3; font-size: 14px">
+<dt>Loxbridge</dt><dd>Oxford, Cambridge, Imperial, LSE, UCL</dd>
+<dt>Ivy+</dt><dd>Roughly the top 20 US private universities, about 33k freshmen.</dd>
+<dt>HYPSM</dt><dd>Harvard, Yale, Princeton, Stanford, MIT</dd>
+<dt>旧帝一工</dt><dd>The seven former imperial universities, Hitotsubashi, Institute of Science Tokyo</dd>
+<dt>東大・京大</dt><dd>Tokyo, Kyoto</dd>
+<dt>Seats</dt><dd>Domestic first-year intake over the domestic 18-year-old cohort. Rough</dd>
+</dl>
+</div>
+</div>
+
+<h2 style="margin: 36px 0 14px; font-size: 28px; font-weight: 600">Assumptions</h2>
+<div style="max-width: 420px; margin-bottom: 14px">
+<sc-for list="{{gsl}}" as="s" hint-placeholder-count="1"><div class="sl"><label for="{{s.id}}" style="font-size: 15px">{{s.label}}</label><output style="font-weight: 600; font-size: 15px">{{s.val}}</output><input type="range" id="{{s.id}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.v}}" onChange="{{s.set}}" style="grid-column: 1 / -1"><sc-if value="{{s.hint}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 13px; color: #5b6170; line-height: 1.35">{{s.hint}}</span></sc-if></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<sc-for list="{{cards}}" as="cd" hint-placeholder-count="3">
+<div style="flex: 1 1 300px; border-top: 4px solid {{cd.c}}; padding-top: 10px">
+<h3 style="margin: 0 0 6px; font-size: 20px; font-weight: 600">{{cd.name}}</h3>
+<sc-for list="{{cd.sl}}" as="s" hint-placeholder-count="3"><div class="sl"><label for="{{s.id}}" style="font-size: 15px">{{s.label}}</label><output style="font-weight: 600; font-size: 15px">{{s.val}}</output><input type="range" id="{{s.id}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.v}}" onChange="{{s.set}}" style="grid-column: 1 / -1"><sc-if value="{{s.hint}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 13px; color: #5b6170; line-height: 1.35">{{s.hint}}</span></sc-if></div></sc-for>
+</div>
+</sc-for>
+</div>
+
+<h2 style="margin: 36px 0 12px; font-size: 28px; font-weight: 600">Where admits rank among Japan's 18-year-olds</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 720px">
+<thead><tr><th scope="col" style="width: 22%; text-align: left">System</th><th scope="col" style="width: 10%; text-align: right">Seats</th><th scope="col" style="width: 14%; text-align: right">Sharp equivalent, own country</th><th scope="col" style="width: 14%; text-align: right">Top 10% of admits</th><th scope="col" style="width: 13%; text-align: right">Median admit</th><th scope="col" style="width: 14%; text-align: right">Bottom 10% of admits</th><th scope="col" style="width: 13%; text-align: right">Would get in under perfect sorting</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; color: #c1121f">{{res.jp.name}}</th><td style="text-align: right">{{res.jp.seats}}</td><td style="text-align: right">{{res.jp.eq}}</td><td style="text-align: right">{{res.jp.p90J}}</td><td style="text-align: right">{{res.jp.medJ}}</td><td style="text-align: right">{{res.jp.p10J}}</td><td style="text-align: right">{{res.jp.cap}}</td></tr>
+<tr><th scope="row" style="text-align: left; color: #0b4f8a">{{res.uk.name}}</th><td style="text-align: right">{{res.uk.seats}}</td><td style="text-align: right">{{res.uk.eq}}</td><td style="text-align: right">{{res.uk.p90J}}</td><td style="text-align: right">{{res.uk.medJ}}</td><td style="text-align: right">{{res.uk.p10J}}</td><td style="text-align: right">{{res.uk.cap}}</td></tr>
+<tr><th scope="row" style="text-align: left">{{res.us.name}}</th><td style="text-align: right">{{res.us.seats}}</td><td style="text-align: right">{{res.us.eq}}</td><td style="text-align: right">{{res.us.p90J}}</td><td style="text-align: right">{{res.us.medJ}}</td><td style="text-align: right">{{res.us.p10J}}</td><td style="text-align: right">{{res.us.cap}}</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size: 14px; color: #5b6170; margin: 10px 0 0">The bottom-10% column overstates the fall: real systems have academic floors, the model has none.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 32px; padding: 24px; background: #f4f5f8">
+<div style="flex: 1 1 320px">
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">ρ matters more than seat counts</h3>
+<ul style="padding-left: 18px; margin: 0; font-size: 15px">
+<li>1% of seats: ρ 0.9 → 0.8 moves the sharp equivalent from top 2.1% to 4.2%. Doubling seats at ρ 0.9 only moves it to 3.8%</li>
+<li>ρ 0.7: cutting seats from 2% to 0.5% only moves it from top 11% to 5.5%</li>
+<li>ρ for the UK is a guess: A* ceiling, subject-specific selection, interview noise</li>
+</ul>
+</div>
+<div style="flex: 1 1 320px">
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Not modelled</h3>
+<ul style="padding-left: 18px; margin: 0; font-size: 15px">
+<li>Non-competitive admits are picked for something else on purpose, so low ρ is not all waste</li>
+<li>Legacy boosts don't carry across schools (Chetty, Deming &amp; Friedman)</li>
+<li>Seat shares, pool sizes and PISA SDs are rough. PISA means: Japan 536, UK 489, US 465</li>
+</ul>
+</div>
+</div>
+
+<h2 id="colleges" style="margin: 56px 0 0; padding-top: 20px; border-top: 3px solid #10131a; font-size: 15px; font-weight: 600; color: #c1121f">Colleges</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; padding-top: 12px">
+<div style="flex: 999 1 560px">
+<h2 style="margin: 0 0 14px; font-size: 32px; line-height: 1.12; font-weight: 600">Oxbridge college intakes run from top <span>{{top.q}}</span> (<span>{{top.n}}</span>) to top <span>{{bot.q}}</span> (<span>{{bot.n}}</span>) of UK 18-year-olds</h2>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin: 10px 0 12px">
+<sc-for list="{{refKey}}" as="r" hint-placeholder-count="4"><span><span style="display: inline-block; width: 3px; height: 14px; vertical-align: -2px; margin-right: 6px; background: {{r.c}}"></span>{{r.label}}</span></sc-for>
+<span style="color: #5b6170">Implied intake mean, PISA points (<span>{{axis}}</span>). Blue Cambridge, grey-blue Oxford</span>
+</div>
+<sc-for list="{{ctop}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 11em minmax(0, 1fr) 4.8em; gap: 10px; align-items: center; font-size: 14.5px; min-height: 28px">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.n}}</span>
+<div style="position: relative; height: 14px; background: #f4f5f8"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{r.w}}%; background: {{r.bg}}"></div><sc-for list="{{r.refs}}" as="f" hint-placeholder-count="4"><div style="position: absolute; top: -7px; bottom: -7px; width: 2px; left: {{f.l}}%; background: {{f.c}}"></div></sc-for></div>
+<span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.q}}</span>
+</div>
+</sc-for>
+<div style="font-size: 14px; color: #5b6170; padding: 6px 0 6px 11em">… <span>{{cmid}}</span> colleges in between</div>
+<sc-for list="{{cbot}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 11em minmax(0, 1fr) 4.8em; gap: 10px; align-items: center; font-size: 14.5px; min-height: 28px">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.n}}</span>
+<div style="position: relative; height: 14px; background: #f4f5f8"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{r.w}}%; background: {{r.bg}}"></div><sc-for list="{{r.refs}}" as="f" hint-placeholder-count="4"><div style="position: absolute; top: -7px; bottom: -7px; width: 2px; left: {{f.l}}%; background: {{f.c}}"></div></sc-for></div>
+<span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.q}}</span>
+</div>
+</sc-for>
+<p style="font-size: 14px; color: #5b6170; margin: 12px 0 0">Mature colleges and Oxford permanent private halls are left out.</p>
+</div>
+<div style="flex: 1 1 320px">
+<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Tompkins 2025–26 + Norrington 2024–25 → intake</h3>
+<sc-for list="{{csl}}" as="s" hint-placeholder-count="2"><div class="sl"><label for="{{s.id}}" style="font-size: 15px">{{s.label}}</label><output style="font-weight: 600; font-size: 15px">{{s.val}}</output><input type="range" id="{{s.id}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.v}}" onChange="{{s.set}}" style="grid-column: 1 / -1"><sc-if value="{{s.hint}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 13px; color: #5b6170; line-height: 1.35">{{s.hint}}</span></sc-if></div></sc-for>
+<div style="border-left: 3px solid #c1121f; padding-left: 14px; margin-top: 18px">
+<dl class="lab">
+<dt>Calibration</dt><dd>2022: Trinity 72.3 with 38.5% firsts, Homerton 63.9 with 21.9%. About 17 points per SD of exam result</dd>
+<dt>Shrinkage</dt><dd>Cambridge keeps <span>{{lamC}}</span> of its spread, Oxford <span>{{lamO}}</span>. Norrington counts finalists only, so it is noisier</dd>
+<dt>Assumes</dt><dd>Oxford and Cambridge intakes share one average</dd>
+</dl>
+</div>
+</div>
+</div>
+
+<div style="border-top: 3px solid #10131a; margin-top: 40px; padding-top: 16px">
+<h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 600">Sources</h2>
+<ul style="padding-left: 18px; margin: 0; font-size: 15px">
+<li><a href="https://www.nber.org/papers/w31492">Chetty, Deming &amp; Friedman, “Diversifying Society's Leaders?” (NBER w31492; QJE 2026)</a></li>
+<li><a href="https://www.nber.org/papers/w26316">Arcidiacono, Kinsler &amp; Ransom, “Legacy and Athlete Preferences at Harvard” (JOLE 2022)</a></li>
+<li><a href="https://www.nber.org/papers/w7322">Dale &amp; Krueger, “Estimating the Payoff to Attending a More Selective College” (QJE 2002)</a></li>
+<li><a href="https://ifs.org.uk/sites/default/files/output_url_files/DFE_returnsHE_exec_summary.pdf">Belfield, Britton et al., returns to different degrees (IFS/DfE 2018)</a></li>
+<li><a href="https://www.oecd.org/en/publications/pisa-2022-results-volume-i_53f23881-en/full-report/how-did-countries-perform-in-pisa_dc514907.html">OECD, PISA 2022 Results, Volume I</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Tompkins_Table">Tompkins Table</a>, <a href="https://en.wikipedia.org/wiki/Norrington_Table">Norrington Table</a>, <a href="https://varsity.co.uk/news/24180">Varsity on the 2022 Tompkins Table</a></li>
+</ul>
+<p style="font-size: 14px; color: #5b6170; margin: 12px 0 0">Rough model. Sliders cover the contested assumptions; everything else is fixed.</p>
+</div>
+
+</div>
+</template>
+<script>
+(function(){
+var root=document.getElementById('app'),tpl=document.getElementById('tpl').content,comp;
+class DCLogic{constructor(p){this.props=p||{}}setState(o){Object.assign(this.state,o);draw()}forceUpdate(){draw()}}
+window.DCLogic=DCLogic;
+function look(scope,path){path=path.trim();if(path==='true')return true;if(path==='false')return false;if(/^-?\d+(\.\d+)?$/.test(path))return+path;var v=scope;path.split('.').forEach(function(k){v=v==null?undefined:v[k]});return v}
+var HOLE=/\{\{([^}]+)\}\}/g,ONE=/^\s*\{\{([^}]+)\}\}\s*$/;
+function interp(str,scope){return str.replace(HOLE,function(_,p){var v=look(scope,p);return v==null?'':String(v)})}
+function render(node,scope,out){
+  if(node.nodeType===3){out.push(document.createTextNode(interp(node.nodeValue,scope)));return}
+  if(node.nodeType!==1)return;
+  var tag=node.localName;
+  if(tag==='sc-for'){var list=look(scope,ONE.exec(node.getAttribute('list'))[1])||[],as=node.getAttribute('as');list.forEach(function(it,i){var sc=Object.assign({},scope);sc[as]=it;sc.$index=i;node.childNodes.forEach(function(c){render(c,sc,out)})});return}
+  if(tag==='sc-if'){if(look(scope,ONE.exec(node.getAttribute('value'))[1]))node.childNodes.forEach(function(c){render(c,scope,out)});return}
+  var el=node.namespaceURI==='http://www.w3.org/1999/xhtml'?document.createElement(tag):document.createElementNS(node.namespaceURI,tag);
+  var props={};
+  Array.prototype.forEach.call(node.attributes,function(a){
+    if(a.name.indexOf('hint-')===0)return;
+    var m=ONE.exec(a.value);
+    if(/^on[a-z]+$/i.test(a.name)&&m){props[a.name.toLowerCase()]=look(scope,m[1]);return}
+    if(a.name==='value'){props.value=m?look(scope,m[1]):interp(a.value,scope);return}
+    el.setAttribute(a.name,m?String(look(scope,m[1])):interp(a.value,scope));
+  });
+  var kids=[];node.childNodes.forEach(function(c){render(c,scope,kids)});kids.forEach(function(k){el.appendChild(k)});
+  el.__p=props;out.push(el);
+}
+function bind(el){var p=el.__p||{};if(p.onclick)el.onclick=p.onclick;else if(el.onclick)el.onclick=null;
+  if(p.onchange){var ev=el.tagName==='INPUT'?'oninput':'onchange';el[ev]=p.onchange}
+  if('value' in p&&el.value!==String(p.value)&&document.activeElement!==el)el.value=String(p.value)}
+function morph(a,b){
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);walk(b);return}
+  if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+  Array.prototype.slice.call(a.attributes).forEach(function(x){if(!b.hasAttribute(x.name))a.removeAttribute(x.name)});
+  Array.prototype.forEach.call(b.attributes,function(x){if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value)});
+  a.__p=b.__p;
+  var ac=Array.prototype.slice.call(a.childNodes),bc=Array.prototype.slice.call(b.childNodes);
+  for(var i=0;i<bc.length;i++){if(i<ac.length)morph(ac[i],bc[i]);else{a.appendChild(bc[i]);walk(bc[i])}}
+  for(var j=bc.length;j<ac.length;j++)ac[j].remove();
+  bind(a);
+}
+function walk(n){if(n.nodeType!==1)return;Array.prototype.forEach.call(n.childNodes,walk);bind(n)}
+function build(){var out=[];var v=comp.renderVals();tpl.childNodes.forEach(function(c){render(c,v,out)});var box=document.createElement('div');out.forEach(function(o){box.appendChild(o)});return box}
+var first=true;
+function draw(){var box=build();if(first){root.appendChild(box);walk(box);first=false}else morph(root.firstChild,box)}
+window.__start=function(C){comp=new C({});draw();if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}};
+})();
+</script>
+<script>
+
+var SQ2=Math.SQRT2,PI2=Math.sqrt(2*Math.PI);
+function phi(x){return Math.exp(-x*x/2)/PI2}
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+function Phi(x){return 0.5*(1+erf(x/SQ2))}
+function Pinv(p){if(p<=0)return-9;if(p>=1)return 9;var a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425,q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+var DZ=0.004,Z=[];for(var z0=-6;z0<=7.5;z0+=DZ)Z.push(z0);
+var BASE=Z.map(phi);
+var MEMO={};
+var VK=[1,1,0.681,0.557,0.492,0.447,0.415,0.394,0.373,0.358,0.344];
+function vk(k){if(k<=1)return 1;if(k>=10)return VK[10];var f=Math.floor(k);return VK[f]+(VK[f+1]-VK[f])*(k-f)}
+function effRho(rho,k,om){if(rho>=0.9995)return 1;var n=(1-rho*rho)*((1-om)+om*vk(k));return rho/Math.sqrt(rho*rho+n)}
+function solve(s){
+  var key=[s.seats,s.rho,s.pool,s.hook||0].join('|');if(MEMO[key])return MEMO[key];
+  var p=s.seats/100,rho=Math.min(s.rho,0.9995),sr=Math.max(Math.sqrt(1-rho*rho),0.01);
+  var pool=Math.max(s.pool/100,Math.min(1,p*1.5)),u=Pinv(1-pool);
+  var h=(s.hook||0)/100,rh=0.3,th=h>0?Pinv(1-h*p):0,shr=Math.sqrt(1-rh*rh);
+  var A=Z.map(function(z){return h>0?1-Phi((th-rh*z)/shr):0});
+  var B=Z.map(function(z,i){return(1-A[i])*(pool>=0.999?1:1-Phi((u-0.8*z)/0.6))});
+  function mass(t){var m=0;for(var i=0;i<Z.length;i++)m+=BASE[i]*(A[i]+B[i]*(1-Phi((t-rho*Z[i])/sr)));return m*DZ}
+  var lo=-12,hi=12;for(var k=0;k<55;k++){var t=(lo+hi)/2;if(mass(t)>p)lo=t;else hi=t}
+  var tt=(lo+hi)/2,f=Z.map(function(z,i){return BASE[i]*(A[i]+B[i]*(1-Phi((tt-rho*z)/sr)))});
+  var tot=0,i;for(i=0;i<f.length;i++)tot+=f[i];tot*=DZ;for(i=0;i<f.length;i++)f[i]/=tot;
+  var mean=0;for(i=0;i<Z.length;i++)mean+=Z[i]*f[i]*DZ;
+  var v2=0;for(i=0;i<Z.length;i++)v2+=(Z[i]-mean)*(Z[i]-mean)*f[i]*DZ;
+  function qz(q){var c=0;for(var j=0;j<Z.length;j++){c+=f[j]*DZ;if(c>=q)return Z[j]}return Z[Z.length-1]}
+  var cut=Pinv(1-p),cap=0;for(i=0;i<Z.length;i++)if(Z[i]>=cut)cap+=f[i]*DZ;
+  var res={f:f,mean:mean,sd:Math.sqrt(v2),med:qz(0.5),p10:qz(0.1),p90:qz(0.9),cap:cap,eq:eqq(mean)};
+  MEMO[key]=res;return res;
+}
+function eqq(m){var a=Math.log(1e-7),b=Math.log(0.5);for(var k=0;k<60;k++){var x=(a+b)/2,q=Math.exp(x),v=phi(Pinv(1-q))/q;if(v>m)a=x;else b=x}return Math.exp((a+b)/2)}
+function pc(x){return x>=10?x.toFixed(0)+'%':x>=1?x.toFixed(1)+'%':x.toFixed(2)+'%'}
+var META={jp:{c:'#c1121f',mu:536,sd:90},uk:{c:'#0b4f8a',mu:489,sd:95},us:{c:'#10131a',mu:465,sd:90}};
+var TIERS={
+ broad:{label:'Loxbridge · Ivy+ · 旧帝一工',jp:{name:'Japan 旧帝一工',short:'旧帝一工',seats:2.08,pool:10,rho:0.9,k:1},uk:{name:'UK Loxbridge',short:'Loxbridge',seats:1.37,pool:6,rho:0.8,k:2.5},us:{name:'US Ivy+',short:'Ivy+',seats:0.75,pool:5,rho:0.65,k:6,hook:20},net:{us:9,jp:7}},
+ narrow:{label:'Oxbridge · HYPSM · 東大京大',jp:{name:'Japan 東大・京大',short:'東大・京大',seats:0.55,pool:4,rho:0.9,k:1},uk:{name:'UK Oxbridge',short:'Oxbridge',seats:0.6,pool:3.4,rho:0.8,k:1},us:{name:'US HYPSM',short:'HYPSM',seats:0.17,pool:2,rho:0.65,k:3,hook:15},net:{us:11,jp:9}}
+};
+var F=[['rho','ρ per application',0.3,1,0.01,function(v){return v.toFixed(2)},''],['pool','Applicants, % of cohort',1,30,0.1,function(v){return v.toFixed(1)+'%'},''],['hook','Non-competitive admits, % of class',0,40,1,function(v){return v+'%'},'']];
+var CAM=[["Trinity",75.49],["Christ's",74.23],["Selwyn",74.15],["Queens'",73.60],["Gonville and Caius",73.22],["St John's",73.03],["Pembroke",72.53],["Emmanuel",72.34],["Clare",71.36],["Jesus",70.83],["Magdalene",70.65],["Churchill",70.08],["Wolfson",69.89,1],["Corpus Christi",69.77],["Downing",69.56],["Sidney Sussex",69.20],["Trinity Hall",69.08],["St Catharine's",67.99],["Peterhouse",67.61],["Hughes Hall",67.57,1],["King's",66.94],["Robinson",66.93],["Fitzwilliam",66.63],["Newnham",66.47],["Lucy Cavendish",66.17,1],["St Edmund's",65.35,1],["Murray Edwards",65.16],["Girton",64.09],["Homerton",63.52]];
+var OX=[["Magdalen",77.9],["Merton",77.3],["St John's",76.6],["New College",76.2],["Keble",75.8],["Jesus",75.7],["Exeter",74.6],["Lincoln",73.7],["Brasenose",73.1],["Harris Manchester",73.1,1],["St Peter's",73.0],["Mansfield",73.0],["Wadham",72.7],["St Catherine's",72.5],["Balliol",71.9],["Christ Church",71.5],["St Anne's",70.8],["Queen's",70.6],["Trinity",70.0],["St Hugh's",70.0],["University",69.8],["Lady Margaret Hall",69.2],["St Hilda's",68.8],["Hertford",68.6],["Worcester",68.5],["Somerville",68.5],["Pembroke",68.2],["Oriel",67.7],["St Edmund Hall",66.8],["Corpus Christi",66.3]];
+function uni(list,n){var m=0;list.forEach(function(c){m+=c[1]});m/=list.length;var v=0;list.forEach(function(c){v+=(c[1]-m)*(c[1]-m)});v/=list.length;var se2=21.7*21.7/n;return{m:m,lam:Math.max(0,1-se2/v)}}
+var UC=uni(CAM,250),UO=uni(OX,110);
+var COLL=CAM.map(function(c){return{n:c[0]+', Cambridge',s:c[1],m:!!c[2],u:UC,ox:false}}).concat(OX.map(function(c){return{n:c[0]+', Oxford',s:c[1],m:!!c[2],u:UO,ox:true}}));
+var CS=[['r','Exam reliability (r)',0.3,0.95,0.05,function(v){return v.toFixed(2)},''],['share','Share of results gap that is intake',0,100,5,function(v){return v+'%'},'']];
+var TS1=[['abroad','Share of career abroad or global',0,100,5,function(v){return v+'%'},'Where the label has to be recognised'],['teachV','Value of full small-group teaching',0,15,0.5,function(v){return v+'%'},'Supervisions/tutorials vs large lectures'],['peerB','Peer effect per SD of peer ability',0,10,0.5,function(v){return v+'%'},''],['lam','Screening value per SD of label',0,15,0.5,function(v){return v+'%'},'What employers pay for what the label says about ability']];
+var TS2=[['cshare','College share of your peer group',0,100,5,function(v){return v+'%'},'Supervision partners, staircase, college societies vs the whole university'],['legib','College legibility',0,100,5,function(v){return v+'%'},'Share of the screening value priced at college level'],['colEnv','College resources and alumni',-5,5,0.5,function(v){return(v>0?'+':'')+v+'%'},'Endowment, fellows, alumni reach beyond peers']];
+var IS=[['net','Network and pipeline',0,25,0.5,function(v){return v+'%'}],['reach','Brand reach abroad',0,1,0.05,function(v){return v.toFixed(2)}]];
+var INT={uk:1,us:0.5,jp:0.2},ZF=1.4;
+var COMP=[['teach','Teaching','#0b4f8a'],['peer','Peers','#7a8cab'],['sig','Screening signal','#c1121f'],['net','Network and pipeline','#e7a1a6'],['col','College','#9aa1b0']];
+var BG={typ:1,dis:1.6,adv:0.6};
+function tierSys(t){var o={};['jp','uk','us'].forEach(function(k){var d=TIERS[t][k];o[k]={rho:d.rho,pool:d.pool};if(k==='us')o[k].hook=d.hook});return o}
+
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state={tier:'broad',preset:0,om:50,sys:tierSys('broad'),
+      c:{r:0.5,share:60},
+      t:{abroad:30,teachV:4,peerB:2,lam:5,bg:'typ',col:'avg',cshare:40,legib:15,colEnv:0},
+      inst:{uk:{net:6,reach:0.8},us:{net:9,reach:1},jp:{net:7,reach:0.35}}};
+  }
+  slider(id,f,v,set){return{id:id,label:f[1],min:f[2],max:f[3],step:f[4],v:v,val:f[5](v),hint:f[6]||'',set:set}}
+  renderVals(){
+    var self=this,st=this.state,TI=TIERS[st.tier],om=st.om/100;
+    var sys=['jp','uk','us'].map(function(k){var d=TI[k],u=st.sys[k];var s={k:k,c:META[k].c,mu:META[k].mu,sd:META[k].sd,name:d.name,short:d.short,seats:d.seats,kk:d.k,rho:u.rho,pool:u.pool,hook:u.hook||0};s.rhoE=effRho(u.rho,d.k,om);s.R=solve({seats:s.seats,rho:s.rhoE,pool:s.pool,hook:s.hook});return s});
+    var S={jp:sys[0],uk:sys[1],us:sys[2]};
+    var cam=solve({seats:0.6,rho:effRho(st.sys.uk.rho,1,om),pool:3.4});
+    function jTop(sc){return 100*(1-Phi((sc-S.jp.mu)/S.jp.sd))}
+    function on(a){return{on:a,bg:a?'#10131a':'#ffffff',fg:a?'#ffffff':'#10131a'}}
+    var tiers=['broad','narrow'].map(function(k){return Object.assign({n:TIERS[k].label,pick:function(){var inst=JSON.parse(JSON.stringify(st.inst));inst.us.net=TIERS[k].net.us;inst.jp.net=TIERS[k].net.jp;self.setState({tier:k,preset:0,sys:tierSys(k),inst:inst})}},on(st.tier===k))});
+    var PRE=[['Base case',function(s){return s}],['Perfect sorting',function(s){['jp','uk','us'].forEach(function(k){s[k].rho=1;s[k].pool=30});s.us.hook=0;return s}],['US low signal',function(s){s.us.rho=0.5;s.us.hook+=5;return s}],['US high signal',function(s){s.us.rho=0.8;s.us.hook-=5;return s}],['Equal ρ = 0.8',function(s){['jp','uk','us'].forEach(function(k){s[k].rho=0.8});return s}]];
+    var presets=PRE.map(function(p,i){return Object.assign({n:p[0],pick:function(){self.setState({preset:i,sys:p[1](tierSys(st.tier))})}},on(st.preset===i))});
+    var x0=480,x1=900,W=800,H=320,ml=8,mr=8,mt=26,mb=30;function X(v){return ml+(v-x0)/(x1-x0)*(W-ml-mr)}
+    var grid=[];for(var g=500;g<=900;g+=50)grid.push({x:X(g).toFixed(1),v:g});
+    var ymax=0,raw=sys.map(function(s){var pts=[];for(var i=0;i<Z.length;i+=5){var sc=s.mu+s.sd*Z[i];if(sc<x0-20||sc>x1+20)continue;var d=s.R.f[i]/s.sd;if(d>ymax)ymax=d;pts.push([sc,d])}return pts});
+    function Y(v){return H-mb-v/ymax*(H-mt-mb)*0.92}
+    var curves=sys.map(function(s,j){var pts=raw[j];var d=pts.map(function(p,i){return(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join('');return{c:s.c,d:d,fill:d+'L'+X(pts[pts.length-1][0]).toFixed(1)+','+Y(0)+'L'+X(pts[0][0]).toFixed(1)+','+Y(0)+'Z',mx:X(s.mu+s.sd*s.R.med).toFixed(1)}});
+    var gsl=[self.slider('om',['om','School-specific share of noise',0,100,5,function(v){return v+'%'},''],st.om,function(e){self.setState({om:+e.target.value})})];
+    var cards=sys.map(function(s){return{name:s.name+' · seats '+s.seats.toFixed(2)+'% of cohort · '+s.kk+(s.kk===1?' application':' applications')+' each',c:s.c,
+      sl:F.filter(function(f){return st.sys[s.k][f[0]]!==undefined}).map(function(f){var o=self.slider(s.k+'-'+f[0],f,st.sys[s.k][f[0]],function(e){var v=+e.target.value;var n=JSON.parse(JSON.stringify(st.sys));n[s.k][f[0]]=v;self.setState({sys:n,preset:-1})});if(f[0]==='rho')o.val=o.val+' → '+s.rhoE.toFixed(2)+' tier';return o})}});
+    var res={};sys.forEach(function(s){function sc(z){return s.mu+s.sd*z}res[s.k]={name:s.name,seats:pc(s.seats),eq:'top '+pc(100*s.R.eq),p90J:'top '+pc(jTop(sc(s.R.p90))),medJ:'top '+pc(jTop(sc(s.R.med))),p10J:'top '+pc(jTop(sc(s.R.p10))),cap:Math.round(100*s.R.cap)+'%'}});
+    var c=st.c;
+    function collZ(i){var x=COLL[i];return cam.mean+cam.sd*((x.s-x.u.m)*x.u.lam/17.4*(c.share/100)/c.r)}
+    function ps(z){return S.uk.mu+S.uk.sd*z}
+    var rows=COLL.map(function(x,i){var z=collZ(i);return{n:x.n,m:x.m,ox:x.ox,s:ps(z),q:eqq(z)}}).sort(function(a,b){return b.s-a.s});
+    var refs=[['Oxbridge average',ps(cam.mean),'#c98a00'],[S.us.short+' average',S.us.mu+S.us.sd*S.us.R.mean,'#10131a'],[S.jp.short+' average',S.jp.mu+S.jp.sd*S.jp.R.mean,'#c1121f'],['UK flagship',ps(ZF),'#9aa1b0']];
+    var all=rows.map(function(r){return r.s}).concat(refs.map(function(r){return r[1]}));
+    var a0=Math.floor((Math.min.apply(null,all)-20)/10)*10,a1=Math.ceil((Math.max.apply(null,all)+10)/10)*10;function P(v){return((v-a0)/(a1-a0)*100).toFixed(2)}
+    var rf=refs.map(function(r){return{l:P(r[1]),c:r[2]}});
+    var crows=rows.map(function(r){var col=r.ox?'#7a8cab':'#0b4f8a';return{n:r.n,w:P(r.s),bg:r.m?'repeating-linear-gradient(135deg,'+col+' 0 4px,transparent 4px 7px)':col,refs:rf,q:'top '+pc(100*r.q)}});
+    var nm=rows.filter(function(r){return!r.m});
+    var nmc=crows.filter(function(r,i){return!rows[i].m});
+    var csl=CS.map(function(f){return self.slider('c-'+f[0],f,c[f[0]],function(e){var n=Object.assign({},st.c);n[f[0]]=+e.target.value;self.setState({c:n})})});
+    var t=st.t,bm=BG[t.bg],cl=t.col==='avg'?null:+t.col;
+    var INST=[{k:'uk',name:'Oxbridge',R:cam},{k:'us',name:S.us.short,R:S.us.R},{k:'jp',name:S.jp.short,R:S.jp.R}];
+    var trows=INST.map(function(n){var I=st.inst[n.k],gap=n.R.mean-ZF,rfac=(1-t.abroad/100)+t.abroad/100*I.reach;
+      var cc={teach:t.teachV*INT[n.k],peer:t.peerB*gap,sig:t.lam*gap*rfac*bm,net:I.net*rfac*bm,col:0};
+      if(n.k==='uk'){if(cl!==null){var d=collZ(cl)-cam.mean;cc.col=t.peerB*(t.cshare/100)*d+t.lam*(t.legib/100)*d*rfac*bm+t.colEnv}else cc.col=t.colEnv}
+      var tot=0;for(var k in cc)tot+=cc[k];return{n:n,c:cc,tot:tot,label:n.k==='uk'&&cl!==null?COLL[cl].n:n.name}});
+    var lo=-2,hi=10;trows.forEach(function(r){var ng=0,pp=0;for(var k in r.c){if(r.c[k]<0)ng+=r.c[k];else pp+=r.c[k]}lo=Math.min(lo,ng);hi=Math.max(hi,pp)});
+    function TP(v){return(v-lo)/(hi-lo)*100}
+    var bars=trows.map(function(r){var pos=0,neg=0,segs=[];COMP.forEach(function(cp){var v=r.c[cp[0]];if(!v)return;if(v>0){segs.push({l:TP(pos).toFixed(2),w:(TP(pos+v)-TP(pos)).toFixed(2),c:cp[2],o:1});pos+=v}else{segs.push({l:TP(neg+v).toFixed(2),w:(TP(neg)-TP(neg+v)).toFixed(2),c:cp[2],o:0.6});neg+=v}});
+      return{label:r.label,tot:(r.tot>=0?'+':'')+r.tot.toFixed(1)+'%',segs:segs,brk:COMP.filter(function(cp){return r.c[cp[0]]}).map(function(cp){var v=r.c[cp[0]];return cp[1]+' '+(v>=0?'+':'')+v.toFixed(1)}).join(' · ')}});
+    var best=trows.slice().sort(function(a,b){return b.tot-a.tot})[0];
+    function tset(key){return function(e){var n=Object.assign({},st.t);n[key]=+e.target.value;self.setState({t:n})}}
+    var icards=INST.map(function(n){return{name:n.name,c:META[n.k].c,sl:IS.map(function(f){return self.slider('i-'+n.k+'-'+f[0],f,st.inst[n.k][f[0]],function(e){var x=JSON.parse(JSON.stringify(st.inst));x[n.k][f[0]]=+e.target.value;self.setState({inst:x})})})}});
+    return {
+      tiers:tiers,presets:presets,sys:sys,grid:grid,curves:curves,gsl:gsl,cards:cards,res:res,
+      usShort:S.us.short,ukShort:S.uk.short,
+      usm:pc(jTop(S.us.mu+S.us.sd*S.us.R.med)),ukm:pc(jTop(S.uk.mu+S.uk.sd*S.uk.R.med)),
+      top:{n:nm[0].n,q:pc(100*nm[0].q)},bot:{n:nm[nm.length-1].n,q:pc(100*nm[nm.length-1].q)},usEq:pc(100*S.us.R.eq),
+      lamC:UC.lam.toFixed(2),lamO:UO.lam.toFixed(2),
+      refKey:refs.map(function(r){return{label:r[0]+' '+Math.round(r[1]),c:r[2]}}),axis:a0+'–'+a1,ctop:nmc.slice(0,5),cbot:nmc.slice(-5),cmid:nmc.length-10,csl:csl,
+      best:{n:best.label,tot:best.tot.toFixed(0)},bars:bars,zero:TP(0).toFixed(2),
+      comp:COMP.map(function(cp){return{n:cp[1],c:cp[2]}}),
+      bg:t.bg,setBg:function(e){self.setState({t:Object.assign({},st.t,{bg:e.target.value})})},
+      col:t.col,setCol:function(e){self.setState({t:Object.assign({},st.t,{col:e.target.value})})},
+      colOpts:COLL.map(function(x,i){return{v:''+i,n:x.n}}),
+      tsl1:TS1.map(function(f){return self.slider('t-'+f[0],f,t[f[0]],tset(f[0]))}),
+      tsl2:TS2.map(function(f){return self.slider('t-'+f[0],f,t[f[0]],tset(f[0]))}),
+      icards:icards
+    };
+  }
+}
+
+window.__start(Component);
+</script>
+</body>
+</html>

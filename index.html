@@ -42,7 +42,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 </div>
 <h2 style="margin: 0 0 14px; font-size: 32px; line-height: 1.12; font-weight: 600">Median admit, ranked among Japan's 18-year-olds: <span>{{usShort}}</span> top <span>{{usm}}</span>, <span>{{ukShort}}</span> top <span>{{ukm}}</span></h2>
 <svg viewBox="0 0 800 320" role="img" aria-label="Density of admitted students' ability by system, on the PISA maths scale" style="width: 100%; height: auto; display: block">
-<text x="8" y="14" font-size="13" fill="#5b6170">Admitted students, PISA 2022 maths. Ticks = medians</text>
+<text x="8" y="14" font-size="13" fill="#5b6170">Admitted students, PISA 2025 maths. Ticks = medians</text>
 <sc-for list="{{grid}}" as="g" hint-placeholder-count="9"><line x1="{{g.x}}" x2="{{g.x}}" y1="26" y2="290" stroke="#d9dce3"></line><text x="{{g.x}}" y="310" text-anchor="middle" font-size="13" fill="#5b6170">{{g.v}}</text></sc-for>
 <sc-for list="{{curves}}" as="c" hint-placeholder-count="3"><path d="{{c.fill}}" fill="{{c.c}}" fill-opacity="0.08"></path><path d="{{c.d}}" fill="none" stroke="{{c.c}}" stroke-width="2.5"></path><line x1="{{c.mx}}" x2="{{c.mx}}" y1="290" y2="276" stroke="{{c.c}}" stroke-width="3"></line></sc-for>
 </svg>
@@ -105,7 +105,6 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <li>1% of seats: ρ 0.9 → 0.8 moves the sharp equivalent from top 2.1% to 4.2%. Doubling seats at ρ 0.9 only moves it to 3.8%</li>
 <li>ρ 0.7: cutting seats from 2% to 0.5% only moves it from top 11% to 5.5%</li>
 <li>ρ for the UK is a guess: A* ceiling, subject-specific selection, interview noise</li>
-<li>The PISA gap is the biggest single lever: compare the own-country and Japan median columns</li>
 </ul>
 </div>
 <div style="flex: 1 1 320px">
@@ -113,7 +112,22 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <ul style="padding-left: 18px; margin: 0; font-size: 15px">
 <li>Non-competitive admits are picked for something else on purpose, so low ρ is not all waste</li>
 <li>Legacy boosts don't carry across schools (Chetty, Deming &amp; Friedman)</li>
-<li>Seat shares, pool sizes and UK/US PISA SDs are rough. PISA 2022 maths: Japan 536 (SD 93), UK 489, US 465</li>
+<li>Seat shares, pool sizes and UK/US PISA spreads are rough</li>
+</ul>
+</div>
+<div style="flex: 1 1 100%; border-top: 1px solid #c9ccd4; padding-top: 18px">
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">PISA, and why it's the biggest lever</h3>
+<p style="margin: 0 0 12px; font-size: 15px">OECD maths test for 15-year-olds. The 2025 round covered about 760,000 students in 91 systems. Mean maths scores used here:</p>
+<div style="display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 3em; gap: 6px 10px; align-items: center; font-size: 15px; max-width: 560px; margin-bottom: 14px">
+<span>Japan</span><div style="height: 14px; background: #c1121f; width: 78%"></div><span style="text-align: right; font-weight: 600">525</span>
+<span>UK</span><div style="height: 14px; background: #0b4f8a; width: 55%"></div><span style="text-align: right; font-weight: 600">488</span>
+<span>US</span><div style="height: 14px; background: #10131a; width: 39%"></div><span style="text-align: right; font-weight: 600">463</span>
+</div>
+<ul style="padding-left: 18px; margin: 0; font-size: 15px">
+<li>Japan sits 37 points above the UK and 62 above the US, against a spread of about 93 points</li>
+<li>So a top-1% UK student is about Japan's top 2.4%, and a top-1% US student about Japan's top 5.7%</li>
+<li>Compare the own-country and Japan median columns above: most of the UK vs US gap comes from here</li>
+<li>Caveats: 15-year-olds, not 18-year-olds; maths only; the US 2025 sample missed PISA's sampling standards</li>
 </ul>
 </div>
 </div>
@@ -164,7 +178,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <li><a href="https://www.nber.org/papers/w26316">Arcidiacono, Kinsler &amp; Ransom, “Legacy and Athlete Preferences at Harvard” (JOLE 2022)</a></li>
 <li><a href="https://www.nber.org/papers/w7322">Dale &amp; Krueger, “Estimating the Payoff to Attending a More Selective College” (QJE 2002)</a></li>
 <li><a href="https://ifs.org.uk/sites/default/files/output_url_files/DFE_returnsHE_exec_summary.pdf">Belfield, Britton et al., returns to different degrees (IFS/DfE 2018)</a></li>
-<li><a href="https://www.oecd.org/en/publications/pisa-2022-results-volume-i_53f23881-en/full-report/how-did-countries-perform-in-pisa_dc514907.html">OECD, PISA 2022 Results, Volume I</a></li>
+<li><a href="https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report.html">OECD, PISA 2025 Results, Volume I</a></li>
 <li><a href="https://en.wikipedia.org/wiki/Tompkins_Table">Tompkins Table</a>, <a href="https://en.wikipedia.org/wiki/Norrington_Table">Norrington Table</a>, <a href="https://varsity.co.uk/news/24180">Varsity on the 2022 Tompkins Table</a></li>
 </ul>
 <p style="font-size: 14px; color: #5b6170; margin: 12px 0 0">Rough model. Sliders cover the contested assumptions; everything else is fixed.</p>
@@ -252,7 +266,7 @@ function solve(s){
 }
 function eqq(m){var a=Math.log(1e-7),b=Math.log(0.5);for(var k=0;k<60;k++){var x=(a+b)/2,q=Math.exp(x),v=phi(Pinv(1-q))/q;if(v>m)a=x;else b=x}return Math.exp((a+b)/2)}
 function pc(x){return x>=10?x.toFixed(0)+'%':x>=1?x.toFixed(1)+'%':x.toFixed(2)+'%'}
-var META={jp:{c:'#c1121f',mu:536,sd:93},uk:{c:'#0b4f8a',mu:489,sd:95},us:{c:'#10131a',mu:465,sd:90}};
+var META={jp:{c:'#c1121f',mu:525,sd:93},uk:{c:'#0b4f8a',mu:488,sd:95},us:{c:'#10131a',mu:463,sd:90}};
 var TIERS={
  broad:{label:'Loxbridge · Ivy+ · 旧帝一工',jp:{name:'Japan 旧帝一工 (Japanese Ivy+)',short:'旧帝一工',seats:2.08,pool:10,rho:0.9,k:1},uk:{name:'UK Loxbridge',short:'Loxbridge',seats:1.37,pool:6,rho:0.8,k:2.5},us:{name:'US Ivy+',short:'Ivy+',seats:0.75,pool:5,rho:0.65,k:6,hook:20},net:{us:9,jp:7}},
  narrow:{label:'Oxbridge · HYPSM · UTokyo + KyotoU',jp:{name:'Japan UTokyo + KyotoU',short:'UTokyo + KyotoU',seats:0.55,pool:4,rho:0.9,k:1},uk:{name:'UK Oxbridge',short:'Oxbridge',seats:0.6,pool:3.4,rho:0.8,k:1},us:{name:'US HYPSM',short:'HYPSM',seats:0.17,pool:2,rho:0.65,k:3,hook:15},net:{us:11,jp:9}}

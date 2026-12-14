@@ -30,6 +30,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <h1 style="margin: 0 0 12px; font-size: 38px; line-height: 1.08; font-weight: 600">Elite admissions model</h1>
 <nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 18px; padding-bottom: 14px; font-size: 16px; font-weight: 600">
 <a href="#selection">Selection</a>
+<a href="#china">China</a>
 <a href="#colleges">Colleges</a>
 </nav>
 </div>
@@ -132,6 +133,35 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 </div>
 </div>
 
+<h2 id="china" style="margin: 56px 0 0; padding-top: 20px; border-top: 3px solid #10131a; font-size: 15px; font-weight: 600; color: #c1121f">China</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; padding-top: 12px">
+<div style="flex: 3 1 520px">
+<h2 style="margin: 0 0 14px; font-size: 32px; line-height: 1.12; font-weight: 600">Median C9 admit: Japan's top <span>{{cn.c9}}</span>. Oxbridge: top <span>{{cn.ox}}</span>. HYPSM: top <span>{{cn.hy}}</span></h2>
+<svg viewBox="0 0 800 320" role="img" aria-label="Density of admitted students' ability for C9, Oxbridge and HYPSM on the PISA maths scale" style="width: 100%; height: auto; display: block">
+<text x="8" y="14" font-size="13" fill="#5b6170">Admitted students, PISA maths. Ticks = medians</text>
+<sc-for list="{{cn.grid}}" as="g" hint-placeholder-count="9"><line x1="{{g.x}}" x2="{{g.x}}" y1="26" y2="290" stroke="#d9dce3"></line><text x="{{g.x}}" y="310" text-anchor="middle" font-size="13" fill="#5b6170">{{g.v}}</text></sc-for>
+<sc-for list="{{cn.curves}}" as="c" hint-placeholder-count="3"><path d="{{c.fill}}" fill="{{c.c}}" fill-opacity="0.08"></path><path d="{{c.d}}" fill="none" stroke="{{c.c}}" stroke-width="2.5"></path><line x1="{{c.mx}}" x2="{{c.mx}}" y1="290" y2="276" stroke="{{c.c}}" stroke-width="3"></line></sc-for>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 15px">
+<sc-for list="{{cn.curves}}" as="c" hint-placeholder-count="3"><span><span style="display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 6px; background: {{c.c}}"></span>{{c.n}}</span></sc-for>
+</div>
+</div>
+<div style="flex: 2 1 320px">
+<sc-for list="{{cn.sl}}" as="s" hint-placeholder-count="1"><div class="sl"><label for="{{s.id}}" style="font-size: 15px">{{s.label}}</label><output style="font-weight: 600; font-size: 15px">{{s.val}}</output><input type="range" id="{{s.id}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.v}}" onChange="{{s.set}}" style="grid-column: 1 / -1"></div></sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px">
+<sc-for list="{{cn.pre}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="background: {{p.bg}}; color: {{p.fg}}">{{p.n}}</button></sc-for>
+</div>
+<div style="border-left: 3px solid #c1121f; padding-left: 14px">
+<dl class="lab">
+<dt>Problem</dt><dd>PISA only tests Beijing, Shanghai, Jiangsu and Zhejiang (612 in 2025). Gaokao scores can't be compared across provinces</dd>
+<dt>High estimate</dt><dd>Gust &amp; Hanushek re-weight the four provinces by a national survey test (CFPS): 553 on the 2018 scale, against 591 for the four</dd>
+<dt>Low estimate</dt><dd>World Bank, extrapolating by income: about 455</dd>
+<dt>C9</dt><dd>About 0.23% of a ~15m cohort. ρ 0.85: a sharp exam, blurred by provincial quotas. Spread assumed 90</dd>
+</dl>
+</div>
+</div>
+</div>
+
 <h2 id="colleges" style="margin: 56px 0 0; padding-top: 20px; border-top: 3px solid #10131a; font-size: 15px; font-weight: 600; color: #c1121f">Colleges</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 32px; padding-top: 12px">
 <div style="flex: 999 1 560px">
@@ -179,6 +209,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <li><a href="https://www.nber.org/papers/w7322">Dale &amp; Krueger, “Estimating the Payoff to Attending a More Selective College” (QJE 2002)</a></li>
 <li><a href="https://ifs.org.uk/sites/default/files/output_url_files/DFE_returnsHE_exec_summary.pdf">Belfield, Britton et al., returns to different degrees (IFS/DfE 2018)</a></li>
 <li><a href="https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report.html">OECD, PISA 2025 Results, Volume I</a></li>
+<li><a href="https://docs.iza.org/dp15648.pdf">Gust &amp; Hanushek, national China estimate (IZA DP 15648)</a>; <a href="https://documents1.worldbank.org/curated/en/390321538076747773/pdf/WPS8592.pdf">World Bank, Global Dataset on Education Quality (WPS 8592)</a></li>
 <li><a href="https://en.wikipedia.org/wiki/Tompkins_Table">Tompkins Table</a>, <a href="https://en.wikipedia.org/wiki/Norrington_Table">Norrington Table</a>, <a href="https://varsity.co.uk/news/24180">Varsity on the 2022 Tompkins Table</a></li>
 </ul>
 <p style="font-size: 14px; color: #5b6170; margin: 12px 0 0">Rough model. Sliders cover the contested assumptions; everything else is fixed.</p>
@@ -289,7 +320,7 @@ function tierSys(t){var o={};['jp','uk','us'].forEach(function(k){var d=TIERS[t]
 class Component extends DCLogic {
   constructor(props){
     super(props);
-    this.state={tier:'broad',preset:0,om:50,sys:tierSys('broad'),
+    this.state={tier:'broad',preset:0,om:50,cnMu:553,sys:tierSys('broad'),
       c:{r:0.5,share:60},
       t:{abroad:30,teachV:4,peerB:2,lam:5,bg:'typ',col:'avg',cshare:40,legib:15,colEnv:0},
       inst:{uk:{net:6,reach:0.8},us:{net:9,reach:1},jp:{net:7,reach:0.35}}};
@@ -339,7 +370,22 @@ class Component extends DCLogic {
     var best=trows.slice().sort(function(a,b){return b.tot-a.tot})[0];
     function tset(key){return function(e){var n=Object.assign({},st.t);n[key]=+e.target.value;self.setState({t:n})}}
     var icards=INST.map(function(n){return{name:n.name,c:META[n.k].c,sl:IS.map(function(f){return self.slider('i-'+n.k+'-'+f[0],f,st.inst[n.k][f[0]],function(e){var x=JSON.parse(JSON.stringify(st.inst));x[n.k][f[0]]=+e.target.value;self.setState({inst:x})})})}});
+    var cnR=solve({seats:0.23,rho:0.85,pool:3});
+    var oxR=solve({seats:0.6,rho:effRho(st.sys.uk.rho,1,om),pool:3.4});
+    var hyR=solve({seats:0.17,rho:effRho(st.sys.us.rho,3,om),pool:2,hook:15});
+    var CC=[{n:'China C9',c:'#c98a00',R:cnR,mu:st.cnMu,sd:90},{n:'UK Oxbridge',c:'#0b4f8a',R:oxR,mu:S.uk.mu,sd:S.uk.sd},{n:'US HYPSM',c:'#10131a',R:hyR,mu:S.us.mu,sd:S.us.sd}];
+    var cx0=500,cx1=1000;function CX(v){return ml+(v-cx0)/(cx1-cx0)*(W-ml-mr)}
+    var cgrid=[];for(var gg=550;gg<=950;gg+=50)cgrid.push({x:CX(gg).toFixed(1),v:gg});
+    var cy=0,craw=CC.map(function(s){var pts=[];for(var i=0;i<Z.length;i+=5){var sc=s.mu+s.sd*Z[i];if(sc<cx0-20||sc>cx1+20)continue;var d=s.R.f[i]/s.sd;if(d>cy)cy=d;pts.push([sc,d])}return pts});
+    function CY(v){return H-mb-v/cy*(H-mt-mb)*0.92}
+    var ccurves=CC.map(function(s,j){var pts=craw[j];var d=pts.map(function(p,i){return(i?'L':'M')+CX(p[0]).toFixed(1)+','+CY(p[1]).toFixed(1)}).join('');return{n:s.n,c:s.c,d:d,fill:d+'L'+CX(pts[pts.length-1][0]).toFixed(1)+','+CY(0)+'L'+CX(pts[0][0]).toFixed(1)+','+CY(0)+'Z',mx:CX(s.mu+s.sd*s.R.med).toFixed(1)}});
+    function jm(s){return pc(jTop(s.mu+s.sd*s.R.med))}
+    var CPRE=[['World Bank 455',455],['Gust & Hanushek 553',553],['Four provinces only 612',612]];
+    var cn={c9:jm(CC[0]),ox:jm(CC[1]),hy:jm(CC[2]),grid:cgrid,curves:ccurves,
+      sl:[self.slider('cn-mu',['cnMu','China national maths mean',440,620,1,function(v){return ''+v},''],st.cnMu,function(e){self.setState({cnMu:+e.target.value})})],
+      pre:CPRE.map(function(p){return Object.assign({n:p[0],pick:function(){self.setState({cnMu:p[1]})}},on(st.cnMu===p[1]))})};
     return {
+      cn:cn,
       tiers:tiers,presets:presets,sys:sys,grid:grid,curves:curves,gsl:gsl,cards:cards,res:res,
       usShort:S.us.short,ukShort:S.uk.short,
       usm:pc(jTop(S.us.mu+S.us.sd*S.us.R.med)),ukm:pc(jTop(S.uk.mu+S.uk.sd*S.uk.R.med)),

@@ -65,8 +65,8 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <dt>Loxbridge</dt><dd>Oxford, Cambridge, Imperial, LSE, UCL</dd>
 <dt>Ivy+</dt><dd>Roughly the top 20 US private universities, about 33k freshmen.</dd>
 <dt>HYPSM</dt><dd>Harvard, Yale, Princeton, Stanford, MIT</dd>
-<dt>旧帝一工</dt><dd>The seven former imperial universities, Hitotsubashi, Institute of Science Tokyo</dd>
-<dt>東大・京大</dt><dd>Tokyo, Kyoto</dd>
+<dt>旧帝一工 (Japanese Ivy+)</dt><dd>The seven former imperial universities, Hitotsubashi, Institute of Science Tokyo</dd>
+<dt>UTokyo + KyotoU</dt><dd>University of Tokyo, Kyoto University</dd>
 <dt>Seats</dt><dd>Domestic first-year intake over the domestic 18-year-old cohort. Rough</dd>
 </dl>
 </div>
@@ -85,14 +85,14 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 </sc-for>
 </div>
 
-<h2 style="margin: 36px 0 12px; font-size: 28px; font-weight: 600">Where admits rank among Japan's 18-year-olds</h2>
+<h2 style="margin: 36px 0 12px; font-size: 28px; font-weight: 600">Where admits rank: at home vs among Japan's 18-year-olds</h2>
 <div style="overflow-x: auto">
-<table class="t" style="width: 100%; min-width: 720px">
-<thead><tr><th scope="col" style="width: 22%; text-align: left">System</th><th scope="col" style="width: 10%; text-align: right">Seats</th><th scope="col" style="width: 14%; text-align: right">Sharp equivalent, own country</th><th scope="col" style="width: 14%; text-align: right">Top 10% of admits</th><th scope="col" style="width: 13%; text-align: right">Median admit</th><th scope="col" style="width: 14%; text-align: right">Bottom 10% of admits</th><th scope="col" style="width: 13%; text-align: right">Would get in under perfect sorting</th></tr></thead>
+<table class="t" style="width: 100%; min-width: 820px">
+<thead><tr><th scope="col" style="width: 20%; text-align: left">System</th><th scope="col" style="width: 8%; text-align: right">Seats</th><th scope="col" style="width: 12%; text-align: right">Sharp equivalent, own country</th><th scope="col" style="width: 12%; text-align: right">Median admit, own country</th><th scope="col" style="width: 12%; text-align: right">Top 10% of admits, Japan</th><th scope="col" style="width: 12%; text-align: right">Median admit, Japan</th><th scope="col" style="width: 12%; text-align: right">Bottom 10% of admits, Japan</th><th scope="col" style="width: 12%; text-align: right">Would get in under perfect sorting</th></tr></thead>
 <tbody>
-<tr><th scope="row" style="text-align: left; color: #c1121f">{{res.jp.name}}</th><td style="text-align: right">{{res.jp.seats}}</td><td style="text-align: right">{{res.jp.eq}}</td><td style="text-align: right">{{res.jp.p90J}}</td><td style="text-align: right">{{res.jp.medJ}}</td><td style="text-align: right">{{res.jp.p10J}}</td><td style="text-align: right">{{res.jp.cap}}</td></tr>
-<tr><th scope="row" style="text-align: left; color: #0b4f8a">{{res.uk.name}}</th><td style="text-align: right">{{res.uk.seats}}</td><td style="text-align: right">{{res.uk.eq}}</td><td style="text-align: right">{{res.uk.p90J}}</td><td style="text-align: right">{{res.uk.medJ}}</td><td style="text-align: right">{{res.uk.p10J}}</td><td style="text-align: right">{{res.uk.cap}}</td></tr>
-<tr><th scope="row" style="text-align: left">{{res.us.name}}</th><td style="text-align: right">{{res.us.seats}}</td><td style="text-align: right">{{res.us.eq}}</td><td style="text-align: right">{{res.us.p90J}}</td><td style="text-align: right">{{res.us.medJ}}</td><td style="text-align: right">{{res.us.p10J}}</td><td style="text-align: right">{{res.us.cap}}</td></tr>
+<tr><th scope="row" style="text-align: left; color: #c1121f">{{res.jp.name}}</th><td style="text-align: right">{{res.jp.seats}}</td><td style="text-align: right">{{res.jp.eq}}</td><td style="text-align: right">{{res.jp.medO}}</td><td style="text-align: right">{{res.jp.p90J}}</td><td style="text-align: right">{{res.jp.medJ}}</td><td style="text-align: right">{{res.jp.p10J}}</td><td style="text-align: right">{{res.jp.cap}}</td></tr>
+<tr><th scope="row" style="text-align: left; color: #0b4f8a">{{res.uk.name}}</th><td style="text-align: right">{{res.uk.seats}}</td><td style="text-align: right">{{res.uk.eq}}</td><td style="text-align: right">{{res.uk.medO}}</td><td style="text-align: right">{{res.uk.p90J}}</td><td style="text-align: right">{{res.uk.medJ}}</td><td style="text-align: right">{{res.uk.p10J}}</td><td style="text-align: right">{{res.uk.cap}}</td></tr>
+<tr><th scope="row" style="text-align: left">{{res.us.name}}</th><td style="text-align: right">{{res.us.seats}}</td><td style="text-align: right">{{res.us.eq}}</td><td style="text-align: right">{{res.us.medO}}</td><td style="text-align: right">{{res.us.p90J}}</td><td style="text-align: right">{{res.us.medJ}}</td><td style="text-align: right">{{res.us.p10J}}</td><td style="text-align: right">{{res.us.cap}}</td></tr>
 </tbody>
 </table>
 </div>
@@ -105,6 +105,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <li>1% of seats: ρ 0.9 → 0.8 moves the sharp equivalent from top 2.1% to 4.2%. Doubling seats at ρ 0.9 only moves it to 3.8%</li>
 <li>ρ 0.7: cutting seats from 2% to 0.5% only moves it from top 11% to 5.5%</li>
 <li>ρ for the UK is a guess: A* ceiling, subject-specific selection, interview noise</li>
+<li>The PISA gap is the biggest single lever: compare the own-country and Japan median columns</li>
 </ul>
 </div>
 <div style="flex: 1 1 320px">
@@ -112,7 +113,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:#10131a}
 <ul style="padding-left: 18px; margin: 0; font-size: 15px">
 <li>Non-competitive admits are picked for something else on purpose, so low ρ is not all waste</li>
 <li>Legacy boosts don't carry across schools (Chetty, Deming &amp; Friedman)</li>
-<li>Seat shares, pool sizes and PISA SDs are rough. PISA means: Japan 536, UK 489, US 465</li>
+<li>Seat shares, pool sizes and UK/US PISA SDs are rough. PISA 2022 maths: Japan 536 (SD 93), UK 489, US 465</li>
 </ul>
 </div>
 </div>
@@ -251,10 +252,10 @@ function solve(s){
 }
 function eqq(m){var a=Math.log(1e-7),b=Math.log(0.5);for(var k=0;k<60;k++){var x=(a+b)/2,q=Math.exp(x),v=phi(Pinv(1-q))/q;if(v>m)a=x;else b=x}return Math.exp((a+b)/2)}
 function pc(x){return x>=10?x.toFixed(0)+'%':x>=1?x.toFixed(1)+'%':x.toFixed(2)+'%'}
-var META={jp:{c:'#c1121f',mu:536,sd:90},uk:{c:'#0b4f8a',mu:489,sd:95},us:{c:'#10131a',mu:465,sd:90}};
+var META={jp:{c:'#c1121f',mu:536,sd:93},uk:{c:'#0b4f8a',mu:489,sd:95},us:{c:'#10131a',mu:465,sd:90}};
 var TIERS={
- broad:{label:'Loxbridge · Ivy+ · 旧帝一工',jp:{name:'Japan 旧帝一工',short:'旧帝一工',seats:2.08,pool:10,rho:0.9,k:1},uk:{name:'UK Loxbridge',short:'Loxbridge',seats:1.37,pool:6,rho:0.8,k:2.5},us:{name:'US Ivy+',short:'Ivy+',seats:0.75,pool:5,rho:0.65,k:6,hook:20},net:{us:9,jp:7}},
- narrow:{label:'Oxbridge · HYPSM · 東大京大',jp:{name:'Japan 東大・京大',short:'東大・京大',seats:0.55,pool:4,rho:0.9,k:1},uk:{name:'UK Oxbridge',short:'Oxbridge',seats:0.6,pool:3.4,rho:0.8,k:1},us:{name:'US HYPSM',short:'HYPSM',seats:0.17,pool:2,rho:0.65,k:3,hook:15},net:{us:11,jp:9}}
+ broad:{label:'Loxbridge · Ivy+ · 旧帝一工',jp:{name:'Japan 旧帝一工 (Japanese Ivy+)',short:'旧帝一工',seats:2.08,pool:10,rho:0.9,k:1},uk:{name:'UK Loxbridge',short:'Loxbridge',seats:1.37,pool:6,rho:0.8,k:2.5},us:{name:'US Ivy+',short:'Ivy+',seats:0.75,pool:5,rho:0.65,k:6,hook:20},net:{us:9,jp:7}},
+ narrow:{label:'Oxbridge · HYPSM · UTokyo + KyotoU',jp:{name:'Japan UTokyo + KyotoU',short:'UTokyo + KyotoU',seats:0.55,pool:4,rho:0.9,k:1},uk:{name:'UK Oxbridge',short:'Oxbridge',seats:0.6,pool:3.4,rho:0.8,k:1},us:{name:'US HYPSM',short:'HYPSM',seats:0.17,pool:2,rho:0.65,k:3,hook:15},net:{us:11,jp:9}}
 };
 var F=[['rho','ρ per application',0.3,1,0.01,function(v){return v.toFixed(2)},''],['pool','Applicants, % of cohort',1,30,0.1,function(v){return v.toFixed(1)+'%'},''],['hook','Non-competitive admits, % of class',0,40,1,function(v){return v+'%'},'']];
 var CAM=[["Trinity",75.49],["Christ's",74.23],["Selwyn",74.15],["Queens'",73.60],["Gonville and Caius",73.22],["St John's",73.03],["Pembroke",72.53],["Emmanuel",72.34],["Clare",71.36],["Jesus",70.83],["Magdalene",70.65],["Churchill",70.08],["Wolfson",69.89,1],["Corpus Christi",69.77],["Downing",69.56],["Sidney Sussex",69.20],["Trinity Hall",69.08],["St Catharine's",67.99],["Peterhouse",67.61],["Hughes Hall",67.57,1],["King's",66.94],["Robinson",66.93],["Fitzwilliam",66.63],["Newnham",66.47],["Lucy Cavendish",66.17,1],["St Edmund's",65.35,1],["Murray Edwards",65.16],["Girton",64.09],["Homerton",63.52]];
@@ -298,7 +299,7 @@ class Component extends DCLogic {
     var gsl=[self.slider('om',['om','School-specific share of noise',0,100,5,function(v){return v+'%'},''],st.om,function(e){self.setState({om:+e.target.value})})];
     var cards=sys.map(function(s){return{name:s.name+' · seats '+s.seats.toFixed(2)+'% of cohort · '+s.kk+(s.kk===1?' application':' applications')+' each',c:s.c,
       sl:F.filter(function(f){return st.sys[s.k][f[0]]!==undefined}).map(function(f){var o=self.slider(s.k+'-'+f[0],f,st.sys[s.k][f[0]],function(e){var v=+e.target.value;var n=JSON.parse(JSON.stringify(st.sys));n[s.k][f[0]]=v;self.setState({sys:n,preset:-1})});if(f[0]==='rho')o.val=o.val+' → '+s.rhoE.toFixed(2)+' tier';return o})}});
-    var res={};sys.forEach(function(s){function sc(z){return s.mu+s.sd*z}res[s.k]={name:s.name,seats:pc(s.seats),eq:'top '+pc(100*s.R.eq),p90J:'top '+pc(jTop(sc(s.R.p90))),medJ:'top '+pc(jTop(sc(s.R.med))),p10J:'top '+pc(jTop(sc(s.R.p10))),cap:Math.round(100*s.R.cap)+'%'}});
+    var res={};sys.forEach(function(s){function sc(z){return s.mu+s.sd*z}res[s.k]={name:s.name,seats:pc(s.seats),eq:'top '+pc(100*s.R.eq),medO:'top '+pc(100*(1-Phi(s.R.med))),p90J:'top '+pc(jTop(sc(s.R.p90))),medJ:'top '+pc(jTop(sc(s.R.med))),p10J:'top '+pc(jTop(sc(s.R.p10))),cap:Math.round(100*s.R.cap)+'%'}});
     var c=st.c;
     function collZ(i){var x=COLL[i];return cam.mean+cam.sd*((x.s-x.u.m)*x.u.lam/17.4*(c.share/100)/c.r)}
     function ps(z){return S.uk.mu+S.uk.sd*z}
